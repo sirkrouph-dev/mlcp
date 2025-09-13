@@ -1,7 +1,7 @@
-"# MIT License - Copyright (c) 2025 sirkrouph-dev
+#!/usr/bin/env python3
+# MIT License - Copyright (c) 2025 sirkrouph-dev
 # SPDX-License-Identifier: MIT
 
-"#!/usr/bin/env python3
 """
 MLSCP Protocol Validation and Analysis Tools
 
