@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+"# MIT License - Copyright (c) 2025 sirkrouph-dev
+# SPDX-License-Identifier: MIT
+
+"#!/usr/bin/env python3
 """
 Simple Agent-to-Agent Communication using MLSCP Protocol
 
@@ -304,3 +307,4 @@ def demo_agent_conversation():
 if __name__ == "__main__":
     # Run the demo
     alpha, beta = demo_agent_conversation()
+

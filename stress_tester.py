@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+"# MIT License - Copyright (c) 2025 sirkrouph-dev
+# SPDX-License-Identifier: MIT
+
+"#!/usr/bin/env python3
 """
 MLSCP Protocol Stress Testing Tool
 
@@ -368,3 +371,4 @@ def run_comprehensive_stress_tests():
 
 if __name__ == "__main__":
     run_comprehensive_stress_tests()
+

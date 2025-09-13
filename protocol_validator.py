@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+"# MIT License - Copyright (c) 2025 sirkrouph-dev
+# SPDX-License-Identifier: MIT
+
+"#!/usr/bin/env python3
 """
 MLSCP Protocol Validation and Analysis Tools
 
@@ -351,3 +354,4 @@ def analyze_demo_logs():
 
 if __name__ == "__main__":
     analyze_demo_logs()
+

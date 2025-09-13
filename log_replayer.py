@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+"# MIT License - Copyright (c) 2025 sirkrouph-dev
+# SPDX-License-Identifier: MIT
+
+"#!/usr/bin/env python3
 """
 MLSCP Log Replay Tool
 
@@ -324,3 +327,4 @@ if __name__ == "__main__":
         main()
     else:
         demo_replay()
+
