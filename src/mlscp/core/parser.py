@@ -27,48 +27,48 @@ class MLSCPParser:
     def __init__(self):
         # Regex for file add: F+ <target> > + <content> [CTX{...}]
         self.re_file_add = re.compile(
-            r"""^F\+\s+(?P<target>[\w/\.-]+)\s*>\s*\+\s*(?P<content>(?:".*?"|'.*?'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
+            r"""^F\+\s+(?P<target>[\w/\.-]+)\s*>\s*\+\s*(?P<content>(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
         )
 
         # Regex for file modify: F~ <target> > ln<start>[-<end>] ~ <content> [CTX{...}]
         self.re_file_modify = re.compile(
-            r"""^F~\s+(?P<target>[\w/\.-]+)\s*>\s*ln(?P<start>\d+)(?:-(?P<end>\d+))?\s*~\s*(?P<content>(?:".*?"|'.*?'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
+            r"""^F~\s+(?P<target>[\w/\.-]+)\s*>\s*ln(?P<start>\d+)(?:-(?P<end>\d+))?\s*~\s*(?P<content>(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
         )
 
         # Function operations: N+ <target> > fn"function_name" + <content> [CTX{...}]
         self.re_function_add = re.compile(
-            r"""^N\+\s+(?P<target>[\w/\.-]+)\s*>\s*fn(?P<function_name>".*?")\s*\+\s*(?P<content>(?:".*?"|'.*?'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
+            r"""^N\+\s+(?P<target>[\w/\.-]+)\s*>\s*fn(?P<function_name>"(?:[^"\\]|\\.)*")\s*\+\s*(?P<content>(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
         )
         
         # Function query: N? <target> > fn"function_name" ?
         self.re_function_query = re.compile(
-            r"""^N\?\s+(?P<target>[\w/\.-]+)\s*>\s*fn(?P<function_name>".*?")\s*\?$"""
+            r"""^N\?\s+(?P<target>[\w/\.-]+)\s*>\s*fn(?P<function_name>"(?:[^"\\]|\\.)*")\s*\?$"""
         )
 
         # Class operations: C+ <target> > cls"ClassName" + <content> [CTX{...}]  
         self.re_class_add = re.compile(
-            r"""^C\+\s+(?P<target>[\w/\.-]+)\s*>\s*cls(?P<class_name>".*?")\s*\+\s*(?P<content>(?:".*?"|'.*?'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
+            r"""^C\+\s+(?P<target>[\w/\.-]+)\s*>\s*cls(?P<class_name>"(?:[^"\\]|\\.)*")\s*\+\s*(?P<content>(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
         )
         
         # Class query: C? <target> > cls"ClassName" ?
         self.re_class_query = re.compile(
-            r"""^C\?\s+(?P<target>[\w/\.-]+)\s*>\s*cls(?P<class_name>".*?")\s*\?$"""
+            r"""^C\?\s+(?P<target>[\w/\.-]+)\s*>\s*cls(?P<class_name>"(?:[^"\\]|\\.)*")\s*\?$"""
         )
 
         # Import operations: I+ <target> > + <import_statement> [CTX{...}]
         self.re_import_add = re.compile(
-            r"""^I\+\s+(?P<target>[\w/\.-]+)\s*>\s*\+\s*(?P<content>(?:".*?"|'.*?'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
+            r"""^I\+\s+(?P<target>[\w/\.-]+)\s*>\s*\+\s*(?P<content>(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
         )
 
         # Regex for variable query: V? <target> > ?
         self.re_var_query = re.compile(r"^V\?\s+(?P<target>[\w/\.-]+)\s*>\s*\?$")
         # Regex for variable add: V+ <target> > + <content> [CTX{...}]
         self.re_var_add = re.compile(
-            r"""^V\+\s+(?P<target>[\w/\.-]+)\s*>\s*\+\s*(?P<content>(?:".*?"|'.*?'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
+            r"""^V\+\s+(?P<target>[\w/\.-]+)\s*>\s*\+\s*(?P<content>(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
         )
         # Regex for variable modify: V~ <target> > ~ <content> [CTX{...}]
         self.re_var_modify = re.compile(
-            r"""^V~\s+(?P<target>[\w/\.-]+)\s*>\s*~\s*(?P<content>(?:".*?"|'.*?'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
+            r"""^V~\s+(?P<target>[\w/\.-]+)\s*>\s*~\s*(?P<content>(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|base64:[A-Za-z0-9+/=]+))(?:\s+CTX(?P<context>\{.*\}))?$"""
         )
         # Regex for module query: M? <target> > ?
         self.re_mod_query = re.compile(r"^M\?\s+(?P<target>[\w/\.-]+)\s*>\s*\?$")
@@ -136,6 +136,8 @@ class MLSCPParser:
             if content.startswith("base64:"):
                 content = content[len("base64:"):]
             function_name = self._strip_quotes(m.group("function_name"))
+            if not function_name.strip():
+                raise InvalidSyntaxError("Function name cannot be empty")
             context = m.groupdict().get("context")
             parsed = {
                 "operation": "N+",
@@ -151,6 +153,8 @@ class MLSCPParser:
         m = self.re_function_query.match(command)
         if m:
             function_name = self._strip_quotes(m.group("function_name"))
+            if not function_name.strip():
+                raise InvalidSyntaxError("Function name cannot be empty")
             return {
                 "operation": "N?",
                 "target": m.group("target"),
@@ -258,9 +262,17 @@ class MLSCPParser:
     def _strip_quotes(self, s: str) -> str:
         """
         Remove surrounding single or double quotes from a string, if present.
+        Also properly handle escaped quotes within the string.
         """
         if (s.startswith('"') and s.endswith('"')) or (s.startswith("'") and s.endswith("'")):
-            return s[1:-1]
+            # Remove outer quotes and unescape inner quotes
+            content = s[1:-1]
+            # Unescape quotes: \" becomes " and \' becomes '
+            if s.startswith('"'):
+                content = content.replace('\\"', '"').replace('\\\\', '\\')
+            else:
+                content = content.replace("\\'", "'").replace('\\\\', '\\')
+            return content
         return s
 
     def _parse_context(self, ctx_str: str) -> Optional[Dict[str, Any]]:

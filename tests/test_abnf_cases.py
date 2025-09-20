@@ -12,7 +12,7 @@ class ABNFTests(unittest.TestCase):
 
     # Positive cases (should parse)
     def test_positive_file_add_simple(self):
-        cmd = 'F+ src/app.py > + "print("ok")"'
+        cmd = 'F+ src/app.py > + "print(\\"ok\\")"'
         parsed = self.parser.parse(cmd)
         assert parsed["operation"] == "F+"
 
