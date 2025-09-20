@@ -74,11 +74,11 @@ Issues = "https://github.com/mlscp/mlscp/issues"
 Changelog = "https://github.com/mlscp/mlscp/blob/main/CHANGELOG.md"
 
 [project.scripts]
-mlscp = "mlscp_cli:cli"
+mlscp = "mlscp.tools.cli:cli"
 
 [tool.setuptools]
-packages = ["mlscp"]
-package-dir = {"mlscp" = "."}
+package-dir = {"" = "src"}
+packages = ["mlscp", "mlscp.core", "mlscp.agents", "mlscp.tools"]
 
 [tool.setuptools.package-data]
 mlscp = [
@@ -91,6 +91,8 @@ mlscp = [
 [tool.ruff]
 target-version = "py38"
 line-length = 88
+
+[tool.ruff.lint]
 select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
@@ -143,7 +145,7 @@ exclude = [
     "tests/fixtures",
 ]
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = [
     "ARG",     # Unused function args -> fixtures nevertheless are functionally relevant
     "FBT",     # Don't care about booleans as positional arguments in tests

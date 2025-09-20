@@ -1,0 +1,69 @@
+; MLSCP Command Language Grammar (ABNF)
+; RFC 5234 compliant grammar specification
+; Version 1.0 - Complete specification matching implementation
+
+; Core command structure
+mlscp-command = operation SP target [SP location] SP ">" SP action [SP context]
+
+; Operations: File(F), Variable(V), Line(L), Module(M) with +/-/~/? modifiers
+operation     = ("F" / "V" / "L" / "M") ("+" / "-" / "~" / "?")
+
+; Target: file abbreviation or full path (alphanumeric + slash + underscore + dot + dash)
+target        = 1*50target-char
+target-char   = ALPHA / DIGIT / "/" / "_" / "." / "-"
+
+; Location: line numbers, ranges, or patterns  
+location      = line-spec / range-spec / pattern-spec
+line-spec     = "ln" 1*DIGIT
+range-spec    = "ln" 1*DIGIT "-" 1*DIGIT  
+pattern-spec  = "pt" quoted-string
+
+; Action: operation with optional payload
+action        = action-op [SP payload]
+action-op     = "+" / "-" / "~" / "?"
+payload       = quoted-string / base64-payload
+
+; Payload formats
+quoted-string = DQUOTE *safe-char DQUOTE / SQUOTE *safe-char SQUOTE
+base64-payload = "base64:" 1*base64-char
+base64-char   = ALPHA / DIGIT / "+" / "/" / "="
+
+; Context: JSON-like key-value pairs
+context       = "CTX" json-object
+json-object   = "{" [json-pairs] "}"
+json-pairs    = json-pair *("," json-pair)
+json-pair     = quoted-string ":" json-value
+json-value    = quoted-string / number / boolean / "null" / json-object / json-array
+json-array    = "[" [json-values] "]"
+json-values   = json-value *("," json-value)
+number        = ["-"] 1*DIGIT ["." 1*DIGIT] [("e" / "E") ["+" / "-"] 1*DIGIT]
+boolean       = "true" / "false"
+
+; Error responses (for validation and debugging)
+error-response = "ERR" SP error-code SP error-message
+error-code    = "syntax" / "validation" / "not-found" / "collision" / "timeout"
+error-message = 1*OCTET
+
+; Vocabulary system integration
+abbreviation  = 2*4ALPHA ; Standard abbreviation format
+full-path     = 1*(ALPHA / DIGIT / "/" / "." / "-" / "_")
+
+; Character classes and literals
+safe-char     = %x20-21 / %x23-5B / %x5D-7E  ; printable ASCII except " and \
+SP            = %x20                          ; space
+DQUOTE        = %x22                          ; double quote
+SQUOTE        = %x27                          ; single quote
+ALPHA         = %x41-5A / %x61-7A            ; A-Z / a-z
+DIGIT         = %x30-39                       ; 0-9
+OCTET         = %x00-FF                       ; any 8-bit sequence
+
+; Line ending compatibility
+CRLF          = %x0D.0A                       ; carriage return line feed
+LF            = %x0A                          ; line feed
+CR            = %x0D                          ; carriage return
+
+; Comments and whitespace (informational)
+comment       = ";" *WSP comment-text CRLF
+comment-text  = *(%x20-7E)                   ; printable ASCII
+WSP           = SP / HTAB                     ; white space
+HTAB          = %x09                          ; horizontal tab

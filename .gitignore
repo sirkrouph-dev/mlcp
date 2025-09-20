@@ -43,6 +43,7 @@ nosetests.xml
 coverage.xml
 *.cover
 *.py,cover
+.pytest_cache/
 
 # Translations
 *.mo
@@ -85,9 +86,10 @@ celerybeat-schedule
 venv/
 ENV/
 env/
+.venv/
 
-# VS Code
-.vscode/
+# VS Code (keep settings for project consistency)
+# .vscode/
 
 # JetBrains
 .idea/
@@ -102,6 +104,7 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+ALL_CODE_FILES.txt
 
 # Git files
 *.patch
@@ -109,5 +112,29 @@ Thumbs.db
 
 # Build artifacts
 dist/
+
+# Code analysis and formatting cache
+.ruff_cache/
+.mypy_cache/
+
+# Generated test reports and artifacts
+*_test_report.json
+*_report.json
+*_demo_results_*.json
+generated_protocol_tests.py
+protocol_validation_report.json
+comprehensive_demo_report.json
+replay_report.json
+
+# Benchmark results (keep structure, ignore data)
+benchmarks/results/*.json
+benchmarks/results/*.txt
+
+# Root directory bloat prevention
+/*.json
+/*.txt
+/test_*.py
+/demo_*.py
+/benchmark_*.py
 
 .github/

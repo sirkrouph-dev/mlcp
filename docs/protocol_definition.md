@@ -1,7 +1,20 @@
-# MLSCP v0.1 — Micro LLM Swarm Communication Protocol
-**Token-Efficient, Deterministic Agent Chain Protocol for Specialist Model Swarms**
 
-*Designed for ≤1B parameter models with weight-swapping based on command specialization*
+# MLSCP v0.1 — Micro LLM Swarm Communication Protocol
+**A Token-Efficient, Deterministic Command Language for Specialist Model Swarms**
+
+*Purpose: Enable robust, unambiguous, and highly efficient agent-to-agent communication for micro-LLM swarms (≤1B params) where every token counts and runtime ambiguity is unacceptable.*
+
+---
+
+## Why MLSCP?
+
+Modern LLM-based agent swarms need a protocol that:
+- **Minimizes token usage** (for small context windows)
+- **Eliminates ambiguity** (no LLM guesswork at runtime)
+- **Enables deterministic routing** (specialist model swapping)
+- **Is fully parseable by regex/BNF, not LLMs**
+
+MLSCP is designed to be the TCP/IP of micro-LLM swarms: lean, deterministic, and ruthlessly efficient.
 
 ## 🎯 Core Philosophy
 
@@ -205,7 +218,8 @@ def build_vocabulary(file_paths: list) -> dict:
 }
 ```
 
-## 🔤 Unified Grammar Specification (BNF-Style)
+
+## 🔤 Unified Grammar Specification (ABNF/BNF)
 
 ```bnf
 <mlscp_command> ::= <operation> <target> <action> <context_block>
@@ -232,6 +246,7 @@ def build_vocabulary(file_paths: list) -> dict:
 <context_block> ::= "CTX{" <context_json> "}"
 <context_json>  ::= JSON object with project state
 ```
+
 
 ## 🤖 Command Examples
 
@@ -364,7 +379,31 @@ class MLSCPSwarmController:
                 self.model_cache[model_path] = self.current_model
 ```
 
-## 🧪 Response Schema Validation
+
+## 🛑 Error Codes & Handling
+
+MLSCP is designed for deterministic, machine-parseable error handling. All errors are returned as structured JSON with explicit error codes, not natural language.
+
+**Common Error Codes:**
+
+| Error Code              | Meaning                                 | Example Fix/Suggestion                |
+|------------------------|-----------------------------------------|---------------------------------------|
+| TARGET_NOT_FOUND       | Abbreviation or file/var not in vocab   | Suggest closest match                 |
+| INVALID_SYNTAX         | Command does not match grammar          | Show expected format                  |
+| INVALID_CONTEXT        | CTX block is not valid JSON             | Suggest correct JSON structure        |
+| PAYLOAD_ENCODING_ERROR | Payload contains invalid encoding       | Suggest base64 or correct quoting     |
+| COLLISION_DETECTED     | Abbreviation collision in vocab         | Suggest alternate abbreviation        |
+| SCHEMA_VALIDATION_FAIL | Response does not match schema          | Show schema diff                      |
+| UNKNOWN_COMMAND_TYPE   | Command type not recognized             | Suggest valid operation types         |
+
+**Error Example:**
+```json
+{
+    "error": "TARGET_NOT_FOUND",
+    "suggestions": ["u/fm", "u/fmt"],
+    "fix": "F+ u/fm > ln47 + 'retry logic'"
+}
+```
 
 ### Strict JSON Schema Per Command Type
 ```python
@@ -409,7 +448,15 @@ def validate_response(response: dict, command_type: str) -> dict:
         return {"status": "error", "error_code": "INVALID_RESPONSE_SCHEMA", "details": str(e)}
 ```
 
-## 🚀 Implementation Roadmap
+
+## � How to Contribute or Extend
+
+1. **Extend the ABNF**: To add new operations or payload types, update the ABNF and regenerate the parser/validator.
+2. **Add new specialists**: Add to the routing table and provide a schema for new command types.
+3. **Improve vocabulary**: Enhance the generator for new file types or languages.
+4. **Test rigorously**: Add positive/negative/stress tests for all new grammar or routing changes.
+
+---
 
 ### Phase 1: Foundation (MVP — 2 Weeks)
 - [x] Protocol definition (this document)
@@ -474,6 +521,10 @@ def validate_response(response: dict, command_type: str) -> dict:
 
 ---
 
-*This is the TCP/IP of micro-LLM swarms — lean, deterministic, and ruthlessly efficient.*
+
+---
+
+*MLSCP is the TCP/IP of micro-LLM swarms — lean, deterministic, and ruthlessly efficient.*
+
 
 **Next Steps**: Implement the vocabulary generator and command parser to validate the core architecture with real code examples.
