@@ -2,8 +2,8 @@ import unittest
 
 import pytest
 
-from mlscp_grammar_parser import InvalidSyntaxError, ValidationError
-from mlscp_parser import MLSCPParser
+from mlscp.core.grammar_parser import InvalidSyntaxError, ValidationError
+from mlscp.core.parser import MLSCPParser
 
 
 class ABNFTests(unittest.TestCase):
@@ -56,6 +56,40 @@ class ABNFTests(unittest.TestCase):
         cmd = 'F+ target > + "c" CTX{"intent":"test","priority":"high"}'
         parsed = self.parser.parse(cmd)
         assert "context" in parsed
+
+    def test_positive_function_add(self):
+        cmd = 'N+ src/utils.py > fn"calculate" + "def calculate(x): return x*2"'
+        parsed = self.parser.parse(cmd)
+        assert parsed["operation"] == "N+"
+        assert parsed["location"]["type"] == "function"
+        assert parsed["location"]["name"] == "calculate"
+
+    def test_positive_function_query(self):
+        cmd = 'N? src/math.py > fn"sqrt" ?'
+        parsed = self.parser.parse(cmd)
+        assert parsed["operation"] == "N?"
+        assert parsed["location"]["type"] == "function"
+        assert parsed["location"]["name"] == "sqrt"
+
+    def test_positive_class_add(self):
+        cmd = 'C+ src/models.py > cls"User" + "class User: pass"'
+        parsed = self.parser.parse(cmd)
+        assert parsed["operation"] == "C+"
+        assert parsed["location"]["type"] == "class"
+        assert parsed["location"]["name"] == "User"
+
+    def test_positive_class_query(self):
+        cmd = 'C? src/models.py > cls"Database" ?'
+        parsed = self.parser.parse(cmd)
+        assert parsed["operation"] == "C?"
+        assert parsed["location"]["type"] == "class"
+        assert parsed["location"]["name"] == "Database"
+
+    def test_positive_import_add(self):
+        cmd = 'I+ src/main.py > + "import os"'
+        parsed = self.parser.parse(cmd)
+        assert parsed["operation"] == "I+"
+        assert parsed["action"]["content"] == "import os"
 
     # Negative cases (should raise InvalidSyntaxError or ValidationError)
     def test_negative_missing_action(self):

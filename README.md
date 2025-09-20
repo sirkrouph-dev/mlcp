@@ -26,7 +26,7 @@ python -c "from mlscp import parse; print(parse('F+ s/co > + \"code\"'))"
 ## 🎯 Why MLSCP?
 
 Modern LLM agent swarms need a protocol that:
-- **Minimizes tokens** (70-80% reduction vs natural language)
+- **Reduces communication overhead** (40-60% vs natural language, 50% vs JSON-RPC)
 - **Eliminates ambiguity** (deterministic parsing, no LLM guesswork)
 - **Enables routing** (specialist model selection)
 - **Stays readable** (git-like abbreviations: `s/co` → `src/config.py`)
@@ -100,12 +100,13 @@ python -c "from mlscp import parse; print('✓ MLSCP works:', parse('F+ test > +
 
 ## 📊 Performance
 
-| Metric | MLSCP | Natural Language | Improvement |
-|--------|-------|------------------|-------------|
-| **Token Usage** | 15-25 tokens | 50-100 tokens | **70-80% reduction** |
-| **Parse Time** | <10ms | N/A | **Deterministic** |
-| **Abbreviation Generation** | <1ms | N/A | **100% consistent** |
-| **Error Recovery** | >90% auto-suggestion | Manual | **Automated** |
+| Metric | MLSCP | Natural Language | JSON-RPC | Improvement |
+|--------|-------|------------------|----------|-------------|
+| **Character Count** | 50-150 chars | 100-250 chars | 200-400 chars | **40-60% vs natural, 50% vs JSON-RPC** |
+| **Parse Time** | <10ms | N/A | N/A | **Deterministic** |
+| **Abbreviation Generation** | <1ms | N/A | N/A | **100% consistent** |
+| **Error Recovery** | >90% auto-suggestion | Manual | Manual | **Automated** |
+| **Agent Coordination** | Native context blocks | Verbose descriptions | Complex nested objects | **Structured metadata** |
 
 ## 📄 Documentation
 

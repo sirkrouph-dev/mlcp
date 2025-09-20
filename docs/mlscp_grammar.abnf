@@ -1,30 +1,23 @@
 ; MLSCP Command Language Grammar (ABNF)
 ; RFC 5234 compliant grammar specification
+; Extended to match implementation and new operations
 
 mlscp-command = operation SP target [SP location] SP ">" SP action [SP context]
 
-; Operations: File(F), Variable(V), Line(L), Module(M) with +/-/~/? modifiers
-operation     = ("F" / "V" / "L" / "M") ("+" / "-" / "~" / "?")
-
-; MLSCP Command Language Grammar (ABNF)
-; RFC 5234 compliant grammar specification
-; Extended to match implementation
-
-mlscp-command = operation SP target [SP location] SP ">" SP action [SP context]
-
-; Operations: File(F), Variable(V), Line(L), Module(M) with +/-/~/? modifiers
-operation     = ("F" / "V" / "L" / "M") ("+" / "-" / "~" / "?")
+; Operations: File(F), Variable(V), Line(L), Module(M), Function(N), Class(C), Import(I) with +/-/~/? modifiers
+operation     = ("F" / "V" / "L" / "M" / "N" / "C" / "I") ("+" / "-" / "~" / "?")
 
 ; Target: file abbreviation (alphanumeric + slash + underscore + dot + dash)
 ; Maximum length 50 characters to match validation
 target        = 1*50target-char
 target-char   = ALPHA / DIGIT / "/" / "_" / "." / "-"
 
-; Location: line numbers, ranges, or patterns  
-location      = line-spec / range-spec / pattern-spec
+; Location: line numbers, ranges, patterns, or function/class names
+location      = line-spec / range-spec / pattern-spec / name-spec
 line-spec     = "ln" 1*DIGIT
 range-spec    = "ln" 1*DIGIT "-" 1*DIGIT  
 pattern-spec  = "pt" quoted-string
+name-spec     = ("fn" / "cls" / "var") quoted-string
 
 ; Action: add(+), delete(-), modify(~), or query(?)
 action        = action-op [SP payload]
@@ -36,7 +29,7 @@ quoted-string = DQUOTE *safe-char DQUOTE / SQUOTE *safe-char SQUOTE
 base64-payload = "base64:" 1*base64-char
 base64-char   = ALPHA / DIGIT / "+" / "/" / "="
 
-; Context: JSON-like key-value pairs
+; Context: JSON-like key-value pairs with enhanced coordination metadata
 context       = "CTX" json-object
 json-object   = "{" [json-pairs] "}"
 json-pairs    = json-pair *("," json-pair)
@@ -60,35 +53,3 @@ SQUOTE        = %x27                          ; single quote
 ALPHA         = %x41-5A / %x61-7A            ; A-Z / a-z
 DIGIT         = %x30-39                       ; 0-9
 OCTET         = %x00-FF                       ; any 8-bit sequence
-target        = 1*target-char
-target-char   = ALPHA / DIGIT / "/" / "_"
-
-; Location: line numbers, ranges, or patterns  
-location      = line-spec / range-spec / pattern-spec
-line-spec     = "ln" 1*DIGIT
-range-spec    = "ln" 1*DIGIT "-" 1*DIGIT  
-pattern-spec  = "pt" quoted-string
-
-; Action: add(+), delete(-), modify(~), or query(?)
-action        = action-op [SP payload]
-action-op     = "+" / "-" / "~" / "?"
-payload       = quoted-string / base64-payload
-quoted-string = DQUOTE *safe-char DQUOTE
-base64-payload = "base64:" 1*base64-char
-base64-char   = ALPHA / DIGIT / "+" / "/" / "="
-
-; Context: JSON-like key-value pairs
-context       = "CTX" json-object
-json-object   = "{" [json-pairs] "}"
-json-pairs    = json-pair *("," json-pair)
-json-pair     = quoted-string ":" json-value
-json-value    = quoted-string / number / boolean / "null"
-number        = ["-"] 1*DIGIT ["." 1*DIGIT]
-boolean       = "true" / "false"
-
-; Character classes
-safe-char     = %x20-21 / %x23-5B / %x5D-7E  ; printable ASCII except " and \
-SP            = %x20                          ; space
-DQUOTE        = %x22                          ; double quote
-ALPHA         = %x41-5A / %x61-7A            ; A-Z / a-z
-DIGIT         = %x30-39                       ; 0-9
