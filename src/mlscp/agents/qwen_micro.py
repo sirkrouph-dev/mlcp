@@ -7,6 +7,8 @@ Qwen2 Micro Agent for MLSCP Protocol Communication
 
 This module implements micro agents that use Qwen2 0.5B model to generate
 and interpret MLSCP commands for inter-agent communication.
+
+Requires: ollama (pip install ollama)
 """
 
 import asyncio
@@ -14,9 +16,26 @@ import json
 import time
 import uuid
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
-import ollama
+# Lazy import for ollama - only loaded when actually used
+_ollama = None
+
+def _get_ollama():
+    """Lazy-load ollama module."""
+    global _ollama
+    if _ollama is None:
+        try:
+            import ollama
+            _ollama = ollama
+        except ImportError:
+            raise ImportError(
+                "Qwen2MicroAgent requires 'ollama' package. "
+                "Install it with: pip install ollama\n"
+                "Also ensure Ollama is running: https://ollama.ai"
+            )
+    return _ollama
+
 from ..core.parser import MLSCPParser
 from .communication import MLSCPAgent, Message
 
@@ -89,8 +108,8 @@ Your complete command:"""
             if context:
                 prompt = f"Context: {json.dumps(context)}\n\n{prompt}"
             
-            # Call Qwen2 via Ollama
-            response = ollama.chat(
+            # Call Qwen2 via Ollama (lazy-loaded)
+            response = _get_ollama().chat(
                 model='qwen2.5:0.5b-instruct',
                 messages=[
                     {'role': 'system', 'content': self.system_prompt},
@@ -219,8 +238,8 @@ Keep the interpretation brief and clear.
 
 Interpretation:"""
             
-            # Call Qwen2 for interpretation
-            result = ollama.chat(
+            # Call Qwen2 for interpretation (lazy-loaded)
+            result = _get_ollama().chat(
                 model='qwen2.5:0.5b-instruct',
                 messages=[
                     {'role': 'system', 'content': self.system_prompt},

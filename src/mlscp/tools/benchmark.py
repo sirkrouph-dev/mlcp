@@ -10,6 +10,8 @@ Compares MLSCP vs natural language communication in terms of:
 - Response time
 - Processing speed
 - Communication overhead
+
+Requires: ollama (pip install ollama)
 """
 
 import asyncio
@@ -19,8 +21,28 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, List, Tuple
 
-import ollama
-from ..agents.qwen_micro import Qwen2MicroAgent
+# Lazy import for ollama
+_ollama = None
+
+def _get_ollama():
+    """Lazy-load ollama module."""
+    global _ollama
+    if _ollama is None:
+        try:
+            import ollama
+            _ollama = ollama
+        except ImportError:
+            raise ImportError(
+                "MLSCPBenchmark requires 'ollama' package. "
+                "Install it with: pip install ollama\n"
+                "Also ensure Ollama is running: https://ollama.ai"
+            )
+    return _ollama
+
+# Import Qwen2MicroAgent lazily when needed
+def _get_qwen_agent():
+    from ..agents.qwen_micro import Qwen2MicroAgent
+    return Qwen2MicroAgent
 
 
 @dataclass
@@ -95,7 +117,8 @@ class MLSCPBenchmark:
         start_time = time.perf_counter()
         
         try:
-            # Create test agent for processing
+            # Create test agent for processing (lazy-loaded)
+            Qwen2MicroAgent = _get_qwen_agent()
             agent = Qwen2MicroAgent("test", "BenchmarkBot", "file_manager")
             
             # Parse and validate command
@@ -125,8 +148,8 @@ class MLSCPBenchmark:
         start_time = time.perf_counter()
         
         try:
-            # Simulate natural language processing with Qwen2
-            response = ollama.chat(
+            # Simulate natural language processing with Qwen2 (lazy-loaded)
+            response = _get_ollama().chat(
                 model='qwen2.5:0.5b-instruct',
                 messages=[
                     {

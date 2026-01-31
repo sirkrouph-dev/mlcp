@@ -43,7 +43,7 @@ class ABNFTests(unittest.TestCase):
         assert parsed["operation"] == "M?"
 
     def test_positive_line_query(self):
-        cmd = "L? src/app > ln42 > ?"
+        cmd = "L? src/app > ln42 ?"
         parsed = self.parser.parse(cmd)
         assert parsed["operation"] == "L?"
 
