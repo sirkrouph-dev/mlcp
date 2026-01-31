@@ -1,0 +1,56 @@
+; MLSCP Grammar Specification (ABNF)
+; Micro LLM Swarm Communication Protocol
+; Version 1.0
+
+; Top-level command structure
+mlscp-command = operation SP target [SP location-spec] [SP action-spec] [SP context-block]
+
+; Operations: Type + Action
+operation = target-type action-type
+target-type = "F" / "V" / "L" / "M"  ; File, Variable, Log, Module
+action-type = "+" / "~" / "-" / "?"  ; Add, Modify, Delete, Query
+
+; Target: Vocabulary abbreviation
+target = 1*abbrev-segment
+abbrev-segment = 1*ALPHA ["/" abbrev-segment]
+
+; Location specifiers
+location-spec = ">" SP location
+location = line-loc / line-range / func-loc / class-loc
+line-loc = "ln" 1*DIGIT
+line-range = "ln" 1*DIGIT "-" 1*DIGIT
+func-loc = "fn:" identifier
+class-loc = "cls:" identifier
+identifier = ALPHA *(ALPHA / DIGIT / "_")
+
+; Action specifiers
+action-spec = action-op SP content
+action-op = "+" / "~"  ; Add content or Replace with
+content = quoted-string / base64-content
+quoted-string = DQUOTE *(%x20-21 / %x23-5B / %x5D-7E / escaped-char) DQUOTE
+             / "'" *(%x20-26 / %x28-5B / %x5D-7E / escaped-char) "'"
+escaped-char = "\" (DQUOTE / "'" / "\" / "n" / "t")
+base64-content = "base64:" 1*BASE64CHAR
+BASE64CHAR = ALPHA / DIGIT / "+" / "/" / "="
+
+; Context block (JSON)
+context-block = "CTX" json-object
+json-object = "{" [json-members] "}"
+json-members = json-pair *("," json-pair)
+json-pair = json-string ":" json-value
+json-string = DQUOTE *(%x20-21 / %x23-5B / %x5D-7E) DQUOTE
+json-value = json-string / json-number / "true" / "false" / "null"
+json-number = ["-"] 1*DIGIT ["." 1*DIGIT]
+
+; Core rules (from RFC 5234)
+ALPHA = %x41-5A / %x61-7A  ; A-Z / a-z
+DIGIT = %x30-39            ; 0-9
+SP = %x20                  ; Space
+DQUOTE = %x22              ; "
+
+; Examples:
+; F+ s/co > ln47 + 'retry logic'
+; F~ u/fm > fn:process ~ "optimized implementation"
+; F? s/app > ln1-100
+; V- c/cfg > 'TEMP_VAR'
+; F+ s/db > cls:Connection + 'pool mgmt' CTX{"intent":"performance"}
